@@ -1,114 +1,116 @@
+"use client";
+
 import { useRef, useState, useEffect } from 'react';
-import { Box, Typography } from '@mui/material';
+import { Typography } from '@mui/material';
+import SectionHeading from './SectionHeading';
+import NeuralBackdrop from './three/NeuralBackdropLazy';
+import FadeBackdrop from './FadeBackdrop';
+import { skillCategories, certifications, education, contact } from '../data/portfolioData';
 
 const IntroductionSection = () => {
   const [isVisible, setIsVisible] = useState(false);
-  const sectionRef = useRef(null);
+  const sectionRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsVisible(true);
-          } else {
-            setIsVisible(false);
-          }
+          setIsVisible(entry.isIntersecting);
         });
       },
       { threshold: 0.1 }
     );
 
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
+    const node = sectionRef.current;
+    if (node) observer.observe(node);
     return () => {
-      if (sectionRef.current) {
-        observer.unobserve(sectionRef.current);
-      }
+      if (node) observer.unobserve(node);
     };
   }, []);
 
   return (
-    <Box
-      ref={sectionRef}
-      sx={{
-        position: 'relative',
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        textAlign: 'center',
-        py: 8,
-        px: 2,
-        '&::before, &::after': {
-          content: '""',
-          position: 'absolute',
-          border: '3px solid', // Thicker border
-          borderColor: isVisible ? 'primary.main' : 'transparent',
-          transition: 'border-color 1s',
-          width: '60px', // Increased width
-          height: '60px', // Increased height
-          boxSizing: 'border-box',
-        },
-        '&::before': {
-          top: '20px', // Adjusted positioning for better visibility
-          left: '20px', // Adjusted positioning for better visibility
-          borderBottom: 'none',
-          borderRight: 'none',
-        },
-        '&::after': {
-          bottom: '20px', // Adjusted positioning for better visibility
-          right: '20px', // Adjusted positioning for better visibility
-          borderTop: 'none',
-          borderLeft: 'none',
-        },
-      }}
-    >
-      <Typography variant="h4" component="h2" sx={{ mb: 2 }}>
-        About Me
-      </Typography>
-      <Box sx={{ 
-        height: '4px', 
-        width: '50px', 
-        backgroundColor: 'primary.main', 
-        margin: '0 auto', 
-        mb: 4 
-      }} />
-      <Typography variant="body1" sx={{ maxWidth: '600px' }}>
-        I am currently pursuing a technical career with a passion for technology that drives me to build projects and constantly learn more. My extroverted personality thrives in collaborative environments, both in my studies and sports.
-      </Typography>
-      <Typography variant="body1" sx={{ mt: 2, maxWidth: '600px' }}>
-        I have hands-on experience with cloud computing, AI, and web development, using tools like Azure, PyTorch, and various web technologies. I have developed and deployed applications that showcase my adaptability and innovation.
-      </Typography>
-      <Typography variant="body1" sx={{ mt: 2, maxWidth: '600px' }}>
-        I am passionate about leveraging my technical expertise to solve real-world problems and create impactful solutions. Whether developing AI-driven tools or building user-friendly web applications, I am committed to learning and growing with new technologies.
-      </Typography>
-      <Typography variant="h5" component="h3" sx={{ mt: 6, mb: 2 }}>
-        Technical Skills and Tools
-      </Typography>
-      <Box sx={{ 
-        height: '2px', 
-        width: '50px', 
-        backgroundColor: 'primary.main', 
-        margin: '0 auto', 
-        mb: 4 
-      }} />
-      <Typography variant="body1" sx={{ maxWidth: '600px', mt: 2 }}>
-        <strong>Programming Languages:</strong> Python, JavaScript, TypeScript, Java, C#, SQL, HTML, CSS
-      </Typography>
-      <Typography variant="body1" sx={{ maxWidth: '600px', mt: 2 }}>
-        <strong>Frameworks & Libraries:</strong> React, Angular, Node.js, Express, Spring Boot, PyTorch, .NET, Hugging Face Transformers
-      </Typography>
-      <Typography variant="body1" sx={{ maxWidth: '600px', mt: 2 }}>
-        <strong>DevOps & Cloud:</strong> Azure, AWS, Docker, Terraform, GitHub Actions, Azure DevOps
-      </Typography>
-      <Typography variant="body1" sx={{ maxWidth: '600px', mt: 2, pb: 4 }}>
-        <strong>Databases:</strong> MongoDB, SQL Server, Azure SQL, Redis
-      </Typography>
-    </Box>
+    <div ref={sectionRef} className={`corner-section${isVisible ? ' visible' : ''}`}>
+      <FadeBackdrop>
+        <NeuralBackdrop />
+      </FadeBackdrop>
+      <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 720 }}>
+        <SectionHeading index="01" title="Introduction" />
+        <Typography
+          variant="body2"
+          sx={{ fontFamily: 'monospace', color: 'primary.main', mb: 3, letterSpacing: 0.5 }}
+        >
+          {contact.title} · {contact.location}
+        </Typography>
+        <Typography variant="body1" sx={{ textAlign: 'left', lineHeight: 1.8 }}>
+          I’m passionate about building practical AI and data-driven solutions that make a real
+          impact. At Lean TECHniques, I specialize in AI engineering and platform — designing,
+          deploying, and managing advanced machine learning and large language model solutions at
+          enterprise scale in the cloud.
+        </Typography>
+        <Typography variant="body1" sx={{ mt: 2, textAlign: 'left', lineHeight: 1.8 }}>
+          My experience includes automating infrastructure with Terraform/Bicep and Azure
+          DevOps/GitHub, building secure and scalable cloud networks, and developing full-stack
+          applications using Microsoft Foundry, Azure Machine Learning, Python, and modern
+          JavaScript frameworks. I’ve delivered projects ranging from enterprise chatbots and
+          scalable API management to RAG applications and intelligent document analysis tools —
+          always focused on improving efficiency and user experience.
+        </Typography>
+        <Typography variant="body1" sx={{ mt: 2, mb: 5, textAlign: 'left', lineHeight: 1.8 }}>
+          I value collaboration, continuous learning, and working closely with others to solve
+          meaningful problems. Above all, I’m customer-obsessed — motivated by the opportunity to
+          build solutions that truly meet user needs, solve real business problems, and drive
+          measurable value.
+        </Typography>
+
+        <Typography variant="h5" component="h3" sx={{ mb: 3 }}>
+          Technical Skills and Tools
+        </Typography>
+        <div className="skill-grid">
+          {skillCategories.map((category) => (
+            <div key={category.category} className="skill-row">
+              <span className="skill-category">{category.category}</span>
+              <div className="skill-chips">
+                {category.skills.map((skill) => (
+                  <span key={skill} className="skill-chip">
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <Typography variant="h5" component="h3" sx={{ mt: 6, mb: 3 }}>
+          Certifications &amp; Education
+        </Typography>
+        <div className="skill-grid" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
+          {certifications.map((cert) => (
+            <div key={cert.name} className="credential-card">
+              <span className="credential-badge">MS</span>
+              <div>
+                <div className="credential-name">{cert.name}</div>
+                <div className="credential-meta">
+                  {cert.issuer}
+                  {cert.issued ? ` · ${cert.issued}` : ''}
+                </div>
+              </div>
+            </div>
+          ))}
+          {education.map((edu) => (
+            <div key={edu.degree} className="credential-card">
+              <span className="credential-badge">ED</span>
+              <div>
+                <div className="credential-name">{edu.degree}</div>
+                <div className="credential-meta">
+                  {edu.school} · {edu.date}
+                  {edu.detail ? ` · ${edu.detail}` : ''}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 };
 

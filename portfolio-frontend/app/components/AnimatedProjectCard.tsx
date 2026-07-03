@@ -1,94 +1,101 @@
+"use client";
+
 import { useRef, useState, useEffect } from 'react';
-import { Box, Card, CardContent, Typography, Divider } from '@mui/material';
+import { Collapse, Typography } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { useLab } from './LabContext';
+import MiniArtifactBadge from './three/MiniArtifactBadgeLazy';
+import type { Project } from '../data/portfolioData';
 
 interface AnimatedProjectCardProps {
-  title: string;
-  technologies: string;
-  date: string;
-  description: string[];
+  project: Project;
   isLeftAligned: boolean;
 }
 
-const AnimatedProjectCard: React.FC<AnimatedProjectCardProps> = ({ title, technologies, date, description, isLeftAligned }) => {
+const AnimatedProjectCard: React.FC<AnimatedProjectCardProps> = ({ project, isLeftAligned }) => {
   const [isVisible, setIsVisible] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const { hoveredProjectId, selectedProjectId, setHoveredProjectId } = useLab();
+  const linked = selectedProjectId === project.id || hoveredProjectId === project.id;
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            setIsVisible(true);
-          } else {
-            setIsVisible(false);
-          }
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setIsVisible(true);
         });
       },
-      { threshold: 0, rootMargin: '0px' }
+      { threshold: 0.05 }
     );
 
-    if (cardRef.current) {
-      observer.observe(cardRef.current);
-    }
-
+    const node = cardRef.current;
+    if (node) observer.observe(node);
     return () => {
-      if (cardRef.current) {
-        observer.unobserve(cardRef.current);
-      }
+      if (node) observer.unobserve(node);
     };
   }, []);
 
+  const wrapClass = `project-card-wrap ${isLeftAligned ? 'from-left' : 'from-right'}${
+    isVisible ? ' in-view' : ''
+  }`;
+
   return (
-    <Box
+    <div
+      id={`project-card-${project.id}`}
       ref={cardRef}
-      sx={{
-        opacity: isVisible ? 1 : 0,
-        transform: isVisible ? 'translateX(0)' : `translateX(${isLeftAligned ? '-100%' : '100%'})`,
-        transition: 'transform 1s ease-out, opacity 1s ease-out',
-        willChange: 'transform, opacity',
-        width: '100%',
-        maxWidth: { xs: '100%', sm: 400 },
-        visibility: isVisible ? 'visible' : 'hidden',
-        display: 'flex',
-        justifyContent: 'center',
-        margin: 'auto',
-        '&:hover': {
-          transform: 'scale(1.05)', // Slightly enlarge the card on hover
-          boxShadow: '0 10px 20px rgba(0, 0, 0, 0.2)', // Add shadow for depth effect
-        },
-      }}
+      className={wrapClass}
+      onMouseEnter={() => setHoveredProjectId(project.id)}
+      onMouseLeave={() => setHoveredProjectId(null)}
     >
-      <Card sx={{ width: '100%' }}>
-        <CardContent>
-          <Typography variant="h5" component="div" sx={{ mb: 2 }}>
-            {title}
+      <div className={`project-card${linked ? ' linked' : ''}`}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+          <div style={{ width: 40, height: 40, flexShrink: 0 }}>
+            {isVisible && <MiniArtifactBadge projectId={project.id} spinning={linked} />}
+          </div>
+          <Typography variant="h5" component="h3" sx={{ fontSize: '1.15rem' }}>
+            {project.title}
           </Typography>
-          <Typography 
-            variant="subtitle2" // Using subtitle2 for smaller font size
-            component="div" 
-            color="text.secondary" 
-            sx={{
-              fontSize: '0.875rem', // Set the font size smaller
-              fontWeight: 'bold',  // Make the skills bold
-              color: 'primary.main', // Change the color to primary color
-              transition: 'color 0.3s ease, transform 0.3s ease', // Add smooth transition effect
-              '&:hover': {
-                color: 'secondary.main', // Change color on hover
-                transform: 'scale(1.1)', // Slightly enlarge the skills on hover
-              }
-            }}
-          >
-            {technologies} | {date}
-          </Typography>
-          <Divider sx={{ my: 2 }} /> {/* Divider between skills and description */}
-          {description.map((desc, index) => (
-            <Typography key={index} variant="body2">
-              {desc}
-            </Typography>
+        </div>
+        <Typography variant="body2" sx={{ color: '#ccd6f6', mb: 1.5 }}>
+          {project.outcome}
+        </Typography>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
+          {project.technologies.map((tech) => (
+            <span key={tech} className="project-tech-chip">
+              {tech}
+            </span>
           ))}
-        </CardContent>
-      </Card>
-    </Box>
+        </div>
+        <Typography
+          variant="caption"
+          sx={{ fontFamily: 'monospace', color: '#8892b0', display: 'block', mb: 1 }}
+        >
+          {project.date}
+        </Typography>
+        <Collapse in={expanded}>
+          <ul style={{ paddingLeft: 20, margin: '8px 0' }}>
+            {project.highlights.map((highlight, index) => (
+              <Typography key={index} component="li" variant="body2" sx={{ mb: 0.75 }}>
+                {highlight}
+              </Typography>
+            ))}
+          </ul>
+        </Collapse>
+        <button
+          type="button"
+          className="project-detail-toggle"
+          onClick={() => setExpanded((prev) => !prev)}
+          aria-expanded={expanded}
+        >
+          {expanded ? 'Hide details' : 'View details'}
+          <ExpandMoreIcon
+            fontSize="small"
+            sx={{ transform: expanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.3s' }}
+          />
+        </button>
+      </div>
+    </div>
   );
 };
 

@@ -1,115 +1,87 @@
+"use client";
+
 import { useRef, useState, useEffect } from 'react';
-import { Box, Typography, Link, useTheme } from '@mui/material';
+import { Button, Typography, Link } from '@mui/material';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import CheckIcon from '@mui/icons-material/Check';
+import SectionHeading from './SectionHeading';
+import ContactOrbBackdrop from './three/ContactOrbBackdropLazy';
+import FadeBackdrop from './FadeBackdrop';
+import { contact } from '../data/portfolioData';
 
 const ContactSection = () => {
   const [isVisible, setIsVisible] = useState(false);
-  const sectionRef = useRef(null);
-  const theme = useTheme();
+  const [copied, setCopied] = useState(false);
+  const sectionRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsVisible(true);
-          } else {
-            setIsVisible(false);
-          }
+          setIsVisible(entry.isIntersecting);
         });
       },
       { threshold: 0.1 }
     );
 
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
+    const node = sectionRef.current;
+    if (node) observer.observe(node);
     return () => {
-      if (sectionRef.current) {
-        observer.unobserve(sectionRef.current);
-      }
+      if (node) observer.unobserve(node);
     };
   }, []);
 
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(contact.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable — the mailto link still works.
+    }
+  };
+
   return (
-    <Box
-      ref={sectionRef}
-      sx={{
-        position: 'relative',
-        height: '100vh', // Full viewport height
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        textAlign: 'center',
-        backgroundColor: theme.palette.background.default,
-        color: theme.palette.text.primary,
-        py: 8,
-        px: 2,
-        '&::before, &::after': {
-          content: '""',
-          position: 'absolute',
-          border: '3px solid', // Thicker border
-          borderColor: isVisible ? 'primary.main' : 'transparent',
-          transition: 'border-color 1s',
-          width: '60px', // Border size
-          height: '60px', // Border size
-          boxSizing: 'border-box',
-        },
-        '&::before': {
-          top: '20px',
-          left: '20px',
-          borderBottom: 'none',
-          borderRight: 'none',
-        },
-        '&::after': {
-          bottom: '20px',
-          right: '20px',
-          borderTop: 'none',
-          borderLeft: 'none',
-        },
-      }}
-    >
-      <Typography variant="h4" component="h2" sx={{ mb: 1 }}>
-        Contact
-      </Typography>
-      <Box
-        sx={{
-          height: '4px',
-          width: '50px',
-          backgroundColor: theme.palette.primary.main,
-          margin: '0 auto',
-          mb: 4,
-        }}
-      />
-      <Typography variant="body1" sx={{ mb: 2 }}>
-        Feel free to reach out to me on any of these platforms.
-      </Typography>
-      <Box>
-        <Link
-          href="https://github.com/gress1802"
-          sx={{ mx: 2, color: theme.palette.primary.main }}
-          target="_blank"
-          rel="noopener"
+    <div ref={sectionRef} className={`corner-section${isVisible ? ' visible' : ''}`}>
+      <FadeBackdrop>
+        <ContactOrbBackdrop />
+      </FadeBackdrop>
+      {/* Signal pulse rings behind the panel */}
+      <div className={`contact-pulse${isVisible ? ' visible' : ''}`} aria-hidden>
+        <span />
+        <span />
+      </div>
+      <div className="contact-panel" style={{ position: 'relative', zIndex: 1 }}>
+        <SectionHeading index="04" title="Contact" />
+        <Typography variant="h5" component="p" sx={{ mb: 1 }}>
+          Ready to connect?
+        </Typography>
+        <Typography variant="body1" sx={{ mb: 3 }}>
+          Feel free to reach out to me on any of these platforms.
+        </Typography>
+        <div style={{ marginBottom: 24 }}>
+          <Link href={contact.github} sx={{ mx: 2, color: 'primary.main' }} target="_blank" rel="noopener">
+            GitHub
+          </Link>
+          <Link href={contact.linkedin} sx={{ mx: 2, color: 'primary.main' }} target="_blank" rel="noopener">
+            LinkedIn
+          </Link>
+          <Link href={`mailto:${contact.email}`} sx={{ mx: 2, color: 'primary.main' }}>
+            Email
+          </Link>
+        </div>
+        <Button
+          variant="outlined"
+          color="primary"
+          size="small"
+          onClick={handleCopyEmail}
+          startIcon={copied ? <CheckIcon /> : <ContentCopyIcon />}
+          sx={{ fontFamily: 'monospace', textTransform: 'none' }}
         >
-          GitHub
-        </Link>
-        <Link
-          href="https://www.linkedin.com/in/joseph-gress/"
-          sx={{ mx: 2, color: theme.palette.primary.main }}
-          target="_blank"
-          rel="noopener"
-        >
-          LinkedIn
-        </Link>
-        <Link
-          href="mailto:josephgress@example.com"
-          sx={{ mx: 2, color: theme.palette.primary.main }}
-        >
-          Email
-        </Link>
-      </Box>
-    </Box>
+          {copied ? 'Email copied' : 'Copy email'}
+        </Button>
+      </div>
+    </div>
   );
 };
 
