@@ -11,6 +11,7 @@ import BertArtifact from './artifacts/BertArtifact';
 import JobSearchArtifact from './artifacts/JobSearchArtifact';
 import SalesCopilotArtifact from './artifacts/SalesCopilotArtifact';
 import { useLab } from '../LabContext';
+import { scrollToId } from '../../lib/scroll';
 import type { ProjectId } from '../../data/portfolioData';
 import { projects } from '../../data/portfolioData';
 
@@ -80,7 +81,7 @@ const CentralCube = ({ reducedMotion }: { reducedMotion: boolean }) => {
     <group
       onClick={(event) => {
         event.stopPropagation();
-        document.getElementById('introduction-section')?.scrollIntoView({ behavior: 'smooth' });
+        scrollToId('introduction-section');
       }}
       onPointerOver={(event) => {
         event.stopPropagation();

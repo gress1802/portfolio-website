@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import type { ProjectId } from '../data/portfolioData';
+import { scrollToElement } from '../lib/scroll';
 
 export type ActiveSection = 'hero' | 'introduction' | 'projects' | 'experience' | 'contact';
 
@@ -25,10 +26,7 @@ export function LabProvider({ children }: { children: React.ReactNode }) {
   // Selecting an artifact scrolls to its card and highlights it for 1.5s.
   const selectProject = useCallback((id: ProjectId) => {
     setSelectedProjectId(id);
-    const card = document.getElementById(`project-card-${id}`);
-    if (card) {
-      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    scrollToElement(document.getElementById(`project-card-${id}`), 'center');
     if (clearTimer.current) clearTimeout(clearTimer.current);
     clearTimer.current = setTimeout(() => setSelectedProjectId(null), 1500);
   }, []);

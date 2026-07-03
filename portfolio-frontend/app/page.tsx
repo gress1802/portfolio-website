@@ -47,7 +47,13 @@ function ActiveSectionTracker() {
 function HomeContent() {
   const [, setTypingComplete] = useState<boolean>(false);
 
-  const sectionStyle: React.CSSProperties = { padding: '64px 0', textAlign: 'center' };
+  // overflowX: 'clip' contains the cards' slide-in transforms (translateX)
+  // so they never create page-level horizontal overflow on mobile.
+  const sectionStyle: React.CSSProperties = {
+    padding: '64px 0',
+    textAlign: 'center',
+    overflowX: 'clip',
+  };
 
   return (
     <div style={{ minHeight: '100vh', width: '100%' }}>

@@ -2,14 +2,12 @@
 
 import { Typography } from '@mui/material';
 import { projects } from '../../data/portfolioData';
+import { scrollToId } from '../../lib/scroll';
 
 // Static fallback shown when WebGL is unavailable or reduced motion is
 // preferred with no canvas: a simple panel listing the same project links.
 const WebGLFallback = () => {
-  const scrollToProject = (id: string) => {
-    const card = document.getElementById(`project-card-${id}`);
-    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
+  const scrollToProject = (id: string) => scrollToId(`project-card-${id}`, 'center');
 
   return (
     <div

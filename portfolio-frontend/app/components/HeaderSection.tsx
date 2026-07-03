@@ -7,13 +7,9 @@ import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import EmailIcon from '@mui/icons-material/Email';
 import { contact } from '../data/portfolioData';
 import HeroLabCanvas from './three/HeroLabCanvasLazy';
+import { scrollToId } from '../lib/scroll';
 
-const scrollToSection = (sectionId: string) => {
-  const element = document.getElementById(sectionId);
-  if (element) {
-    element.scrollIntoView({ behavior: 'smooth' });
-  }
-};
+const scrollToSection = (sectionId: string) => scrollToId(sectionId);
 
 const INTRO_TEXT = 'Hi, my name is';
 const NAME_TEXT = 'Joseph Gress.';
@@ -68,6 +64,15 @@ interface HeroTextProps {
   showTagline: boolean;
 }
 
+// Each block eases up one after another once the name is done, so the hero
+// assembles itself gently instead of the whole lower half popping in at once.
+const revealStyle = (show: boolean, order: number): React.CSSProperties => ({
+  opacity: show ? 1 : 0,
+  transform: show ? 'translateY(0)' : 'translateY(14px)',
+  transition: 'opacity 0.7s ease, transform 0.7s ease',
+  transitionDelay: show ? `${order * 0.22}s` : '0s',
+});
+
 const HeroText = ({ displayText, displayName, showTagline }: HeroTextProps) => (
   <div className="hero-text-col">
     <Typography variant="h4" component="p" sx={{ minHeight: '1.5em' }}>
@@ -78,22 +83,20 @@ const HeroText = ({ displayText, displayName, showTagline }: HeroTextProps) => (
       {displayName}
       {displayName && !showTagline && <Cursor />}
     </Typography>
-    <div
-      style={{
-        opacity: showTagline ? 1 : 0,
-        transform: showTagline ? 'translateY(0)' : 'translateY(12px)',
-        transition: 'opacity 0.6s ease, transform 0.6s ease',
-      }}
-    >
-      <Typography variant="h5" component="p" sx={{ color: 'text.secondary', mb: 2.5, mt: 1 }}>
+    <div>
+      <Typography variant="h5" component="p" sx={{ color: 'text.secondary', mb: 2.5, mt: 1, ...revealStyle(showTagline, 0) }}>
         {TAGLINE_TEXT}
       </Typography>
-      <Typography variant="body1" className="hero-tagline-body">
+      <Typography variant="body1" className="hero-tagline-body" style={revealStyle(showTagline, 1)}>
         I design, deploy, and manage machine learning and LLM solutions at enterprise scale in
         the cloud — from RAG copilots to secure, production-grade AI platforms.
       </Typography>
-      <CtaButtons />
-      <SocialLinks />
+      <div style={revealStyle(showTagline, 2)}>
+        <CtaButtons />
+      </div>
+      <div style={revealStyle(showTagline, 3)}>
+        <SocialLinks />
+      </div>
     </div>
   </div>
 );
@@ -132,16 +135,25 @@ const HeaderSection: React.FC<HeaderSectionProps> = ({ setTypingComplete }) => {
       }, speed);
     };
 
+    const timers: ReturnType<typeof setTimeout>[] = [];
     type(INTRO_TEXT, setDisplayText, 60, () => {
       type(NAME_TEXT, setDisplayName, 70, () => {
-        setShowTagline(true);
-        setTypingComplete(true);
-        setTypingCompleteState(true);
+        // Hold on the finished name (cursor still blinking) for a brief beat,
+        // then start the staggered reveal of the rest of the hero.
+        timers.push(
+          setTimeout(() => {
+            if (cancelled) return;
+            setShowTagline(true);
+            setTypingComplete(true);
+            setTypingCompleteState(true);
+          }, 325)
+        );
       });
     });
 
     return () => {
       cancelled = true;
+      timers.forEach(clearTimeout);
     };
   }, [setTypingComplete]);
 
