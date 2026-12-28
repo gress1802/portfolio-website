@@ -14,7 +14,7 @@ const SiteNav = () => {
 
   return (
     <nav className="site-nav" aria-label="Main">
-      <a href="#hero-section" className="site-nav-home" aria-label="Joseph Gress (JG), back to top">
+      <a href="#hero-section" className="site-nav-home">
         <span className="site-nav-full">Joseph Gress</span>
         <span className="site-nav-short">JG</span>
       </a>
