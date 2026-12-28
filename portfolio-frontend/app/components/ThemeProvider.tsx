@@ -22,7 +22,7 @@ const CustomThemeProvider = ({ children }: { children: React.ReactNode }) => {
           },
         },
         typography: {
-          fontFamily: 'Roboto Slab, serif',
+          fontFamily: '"Roboto Slab Variable", "Roboto Slab", serif',
           h2: {
             color: '#e6f1ff', 
             fontWeight: 'bold',
@@ -34,7 +34,7 @@ const CustomThemeProvider = ({ children }: { children: React.ReactNode }) => {
             color: '#64ffda', 
           },
           body1: {
-            color: '#8892b0', 
+            color: '#a8b2d1', 
           },
           body2: {
             color: 'text.secondary',

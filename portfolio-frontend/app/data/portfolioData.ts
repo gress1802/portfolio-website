@@ -156,16 +156,27 @@ export interface WorkExperience {
 
 export const workExperience: WorkExperience[] = [
   {
+    title: 'Senior Forward Deployed AI Engineer',
+    company: 'Lean TECHniques',
+    location: ['Milwaukee, WI (Remote)'],
+    date: 'July 2026 – Present',
+    focus: 'Current focus: working with a range of customers on secure AI/ML solutions built on Azure.',
+    icon: 'ai-cloud',
+    responsibilities: [
+      'Consult with customers on secure AI/ML solutions, specializing in Azure’s more complex offerings.',
+      'Work across Microsoft Foundry, ML Workspace, Functions, App Services, Container Apps, Cosmos DB, Cognitive Services, AI Search, and API Management, with private applications secured through virtual networking.',
+    ],
+  },
+  {
     title: 'AI Engineer II',
     company: 'Lean TECHniques',
     location: ['Milwaukee, WI (Remote)'],
-    date: 'July 2025 – Present',
-    focus: 'Current focus: consulting on secure AI/ML solutions across Azure’s AI Foundry, ML, and app platform services for enterprise clients.',
+    date: 'July 2025 – July 2026',
     icon: 'ai-cloud',
     responsibilities: [
-      'Consult with clients on secure AI/ML solutions specializing in Azure’s complex offerings, including Microsoft Foundry, ML Workspace, Functions, App Services, Container Apps, and Cosmos DB.',
-      'Design and implement private applications through virtual networking, Content Understanding (Document Intelligence) and other Cognitive Services, Azure AI Search, and Azure API Management.',
-      'Work with the Model Context Protocol and .NET across client engagements to deliver production-ready AI platforms.',
+      'Consulted with clients on secure AI/ML solutions specializing in Azure’s complex offerings, including Microsoft Foundry, ML Workspace, Functions, App Services, Container Apps, and Cosmos DB.',
+      'Designed and implemented private applications through virtual networking, Content Understanding (Document Intelligence) and other Cognitive Services, Azure AI Search, and Azure API Management.',
+      'Worked with the Model Context Protocol and .NET across client engagements to deliver production-ready AI platforms.',
     ],
   },
   {
@@ -208,18 +219,6 @@ export const workExperience: WorkExperience[] = [
       'Created Google Analytics, Looker Studio, and Power BI dashboards, and architected a MuleSoft/Azure Functions pipeline moving leads from Azure Marketplace to Salesforce.',
     ],
   },
-  {
-    title: 'Deli Clerk',
-    company: 'Kroger',
-    location: 'Wisconsin, United States',
-    date: 'March 2021 – April 2024',
-    icon: 'people',
-    responsibilities: [
-      'Worked as a deli clerk, slicing meats and serving customers with a friendly demeanor.',
-      'Maintained a clean and organized work environment while ensuring food safety standards were met.',
-      'Provided product recommendations to customers, contributing to an enhanced shopping experience.',
-    ],
-  },
 ];
 
 export interface EducationEntry {
@@ -247,6 +246,6 @@ export const contact = {
   github: 'https://github.com/gress1802',
   linkedin: 'https://www.linkedin.com/in/joseph-gress/',
   email: 'jgress1802@gmail.com',
-  title: 'AI Engineer @ Lean TECHniques',
+  title: 'Senior Forward Deployed AI Engineer @ Lean TECHniques',
   location: 'New Berlin, Wisconsin',
 };

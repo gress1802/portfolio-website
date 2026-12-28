@@ -1,11 +1,17 @@
 "use client";
 
-import dynamic from 'next/dynamic';
-import { Box, Container, Typography, Link } from '@mui/material';
+import { useEffect, useState } from 'react';
+import { Container, Typography } from '@mui/material';
+import CustomThemeProvider from './ThemeProvider';
 
-const CustomThemeProvider = dynamic(() => import('./ThemeProvider'), { ssr: false });
+const BUILD_YEAR = 2026;
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
+  // Set after mount: the page is pre-rendered at build time, so reading the
+  // clock during render would mismatch once the year rolls over.
+  const [year, setYear] = useState(BUILD_YEAR);
+  useEffect(() => setYear(new Date().getFullYear()), []);
+
   return (
     <CustomThemeProvider>
       <Container
@@ -34,7 +40,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
           }}
         >
           <Typography variant="body2" color="textSecondary">
-            &copy; {new Date().getFullYear()} Joseph Gress. All rights reserved.
+            &copy; {year} Joseph Gress. All rights reserved.
           </Typography>
         </Container>
       </footer>

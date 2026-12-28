@@ -2,8 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;700&display=swap');
-
 :root {
   --foreground-rgb: 0, 0, 0;
   --background-start-rgb: 214, 219, 220;
@@ -19,7 +17,7 @@
 }
 
 body {
-  font-family: 'Roboto Slab', serif;
+  font-family: 'Roboto Slab Variable', 'Roboto Slab', serif;
 }
 
 @layer utilities {
@@ -216,10 +214,25 @@ html, body {
 }
 
 .credential-meta {
-  color: #8892b0;
+  color: #a8b2d1;
   font-size: 0.75rem;
   font-family: monospace;
   margin-top: 2px;
+}
+
+/* Tailwind's reset strips list markers; restore them for detail bullets */
+.detail-list {
+  list-style: disc;
+  padding-left: 20px;
+  margin: 8px 0;
+}
+
+.detail-list li {
+  margin-bottom: 6px;
+}
+
+.detail-list li::marker {
+  color: #64ffda;
 }
 
 /* Career Signal timeline cards */

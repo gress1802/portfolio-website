@@ -13,9 +13,25 @@ const scrollToSection = (sectionId: string) => scrollToId(sectionId);
 
 const INTRO_TEXT = 'Hi, my name is';
 const NAME_TEXT = 'Joseph Gress.';
-const TAGLINE_TEXT = 'AI Engineer building enterprise AI on Azure.';
+const TAGLINE_TEXT = 'Forward Deployed AI Engineer building enterprise AI on Azure.';
 
 const Cursor = () => <span className="blinking-cursor" />;
+
+// The full text is always in the markup (so crawlers and screen readers get it
+// and the layout never shifts); the part not typed yet is just transparent.
+const Typed = ({ full, shown, cursor }: { full: string; shown: string; cursor: boolean }) => (
+  <>
+    {shown}
+    <span style={{ position: 'relative' }}>
+      {cursor && (
+        <span aria-hidden style={{ position: 'absolute', left: 0 }}>
+          <Cursor />
+        </span>
+      )}
+      <span style={{ opacity: 0 }}>{full.slice(shown.length)}</span>
+    </span>
+  </>
+);
 
 const CtaButtons = () => (
   <div className="hero-cta-row">
@@ -76,12 +92,10 @@ const revealStyle = (show: boolean, order: number): React.CSSProperties => ({
 const HeroText = ({ displayText, displayName, showTagline }: HeroTextProps) => (
   <div className="hero-text-col">
     <Typography variant="h4" component="p" sx={{ minHeight: '1.5em' }}>
-      {displayText}
-      {!displayName && <Cursor />}
+      <Typed full={INTRO_TEXT} shown={displayText} cursor={!displayName} />
     </Typography>
     <Typography variant="h2" component="h1" sx={{ color: 'primary.main', minHeight: '1.2em', mb: 1 }}>
-      {displayName}
-      {displayName && !showTagline && <Cursor />}
+      <Typed full={NAME_TEXT} shown={displayName} cursor={!!displayName && !showTagline} />
     </Typography>
     <div>
       <Typography variant="h5" component="p" sx={{ color: 'text.secondary', mb: 2.5, mt: 1, ...revealStyle(showTagline, 0) }}>

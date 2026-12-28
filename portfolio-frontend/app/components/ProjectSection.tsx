@@ -7,7 +7,7 @@ import { projects } from '../data/portfolioData';
 const ProjectSection = () => {
   return (
     <div className="project-section">
-      <SectionHeading index="02" title="Project Artifacts" />
+      <SectionHeading index="02" title="Projects" />
       <div className="project-grid">
         {projects.map((project, index) => (
           <AnimatedProjectCard key={project.id} project={project} isLeftAligned={index % 2 === 0} />
