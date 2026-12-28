@@ -55,7 +55,7 @@ function WorkExperienceDialog({ open, handleClose, job }: WorkExperienceDialogPr
             {job.focus}
           </Typography>
         )}
-        <ul>
+        <ul className="detail-list">
           {job.responsibilities.map((task, idx) => (
             <li key={idx}>
               <Typography variant="body2">{task}</Typography>
@@ -119,7 +119,7 @@ export default function WorkExperienceSection() {
         <CareerStreamBackdrop />
       </FadeBackdrop>
       <div style={{ position: 'relative', zIndex: 1 }}>
-        <SectionHeading index="03" title="Career Signal" />
+        <SectionHeading index="03" title="Experience" />
       </div>
       <div style={{ position: 'relative', zIndex: 1 }}>
         {/* Signal pulse behind the timeline's central axis */}
@@ -154,12 +154,24 @@ export default function WorkExperienceSection() {
                     <div
                       className="timeline-card"
                       onClick={isMobile ? () => handleOpenDialog(job) : undefined}
+                      onKeyDown={
+                        isMobile
+                          ? (event) => {
+                              if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault();
+                                handleOpenDialog(job);
+                              }
+                            }
+                          : undefined
+                      }
+                      role={isMobile ? 'button' : undefined}
+                      tabIndex={isMobile ? 0 : undefined}
                       style={{
                         cursor: isMobile ? 'pointer' : 'default',
                         fontSize: isMobile ? '0.875rem' : 'inherit',
                       }}
                     >
-                      <Typography variant={isMobile ? 'body1' : 'h6'} sx={{ fontWeight: 'bold' }}>
+                      <Typography variant={isMobile ? 'body1' : 'h6'} component="h3" sx={{ fontWeight: 'bold', color: 'text.primary' }}>
                         {job.title}
                       </Typography>
                       <Divider sx={{ my: 1 }} />
@@ -167,13 +179,18 @@ export default function WorkExperienceSection() {
                       <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
                         {job.date}
                       </Typography>
+                      {isMobile && (
+                        <Typography variant="body2" sx={{ color: 'primary.main', mt: 1, fontFamily: 'monospace' }}>
+                          View details
+                        </Typography>
+                      )}
                       {job.focus && !isMobile && (
                         <Typography variant="body2" sx={{ color: 'primary.main', mt: 1 }}>
                           {job.focus}
                         </Typography>
                       )}
                       {!isMobile && (
-                        <ul>
+                        <ul className="detail-list">
                           {job.responsibilities.map((task, idx) => (
                             <li key={idx}>
                               <Typography variant="body2">{task}</Typography>

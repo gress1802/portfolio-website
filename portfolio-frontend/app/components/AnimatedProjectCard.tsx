@@ -69,12 +69,12 @@ const AnimatedProjectCard: React.FC<AnimatedProjectCardProps> = ({ project, isLe
         </div>
         <Typography
           variant="caption"
-          sx={{ fontFamily: 'monospace', color: '#8892b0', display: 'block', mb: 1 }}
+          sx={{ fontFamily: 'monospace', color: '#a8b2d1', display: 'block', mb: 1 }}
         >
           {project.date}
         </Typography>
         <Collapse in={expanded}>
-          <ul style={{ paddingLeft: 20, margin: '8px 0' }}>
+          <ul className="detail-list">
             {project.highlights.map((highlight, index) => (
               <Typography key={index} component="li" variant="body2" sx={{ mb: 0.75 }}>
                 {highlight}
