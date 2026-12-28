@@ -34,32 +34,28 @@ const IntroductionSection = () => {
         <NeuralBackdrop />
       </FadeBackdrop>
       <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 720 }}>
-        <SectionHeading index="01" title="Introduction" />
+        <SectionHeading index="03" title="About" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
+        <img
+          src="/headshot-320.webp"
+          alt="Joseph Gress"
+          width={144}
+          height={144}
+          loading="lazy"
+          className="about-photo"
+        />
         <Typography
           variant="body2"
           sx={{ fontFamily: 'monospace', color: 'primary.main', mb: 3, letterSpacing: 0.5 }}
         >
           {contact.title} · {contact.location}
         </Typography>
-        <Typography variant="body1" sx={{ textAlign: 'left', lineHeight: 1.8 }}>
-          I’m passionate about building practical AI and data-driven solutions that make a real
-          impact. At Lean TECHniques, I specialize in AI engineering and platform — designing,
-          deploying, and managing advanced machine learning and large language model solutions at
-          enterprise scale in the cloud.
-        </Typography>
-        <Typography variant="body1" sx={{ mt: 2, textAlign: 'left', lineHeight: 1.8 }}>
-          My experience includes automating infrastructure with Terraform/Bicep and Azure
-          DevOps/GitHub, building secure and scalable cloud networks, and developing full-stack
-          applications using Microsoft Foundry, Azure Machine Learning, Python, and modern
-          JavaScript frameworks. I’ve delivered projects ranging from enterprise chatbots and
-          scalable API management to RAG applications and intelligent document analysis tools —
-          always focused on improving efficiency and user experience.
-        </Typography>
-        <Typography variant="body1" sx={{ mt: 2, mb: 5, textAlign: 'left', lineHeight: 1.8 }}>
-          I value collaboration, continuous learning, and working closely with others to solve
-          meaningful problems. Above all, I’m customer-obsessed — motivated by the opportunity to
-          build solutions that truly meet user needs, solve real business problems, and drive
-          measurable value.
+        <Typography variant="body1" sx={{ mb: 5, textAlign: 'left', lineHeight: 1.8 }}>
+          At Lean TECHniques, I specialize in AI engineering and platform — designing, deploying,
+          and managing machine learning and large language model solutions at enterprise scale in
+          the cloud. I’ve delivered projects ranging from enterprise chatbots and scalable API
+          management to RAG applications and intelligent document analysis tools, always focused on
+          improving efficiency and user experience.
         </Typography>
 
         <Typography variant="h5" component="h3" sx={{ mb: 3 }}>

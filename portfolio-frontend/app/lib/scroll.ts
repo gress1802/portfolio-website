@@ -13,9 +13,10 @@ export function scrollToElement(
   if (block === 'center') {
     top -= Math.max(0, (window.innerHeight - rect.height) / 2);
   } else {
-    top -= 24; // small breathing room above the section
+    top -= 56; // clear the fixed nav
   }
-  window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
 }
 
 export function scrollToId(id: string, block: 'start' | 'center' = 'start') {

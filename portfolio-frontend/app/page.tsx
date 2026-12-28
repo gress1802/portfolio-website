@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import HeaderSection from './components/HeaderSection';
 import IntroductionSection from './components/IntroductionSection';
 import ProjectSection from './components/ProjectSection';
 import ContactSection from './components/ContactSection';
 import WorkExperienceSection from './components/WorkExperienceSection';
+import SiteNav from './components/SiteNav';
 import { LabProvider, useLab, ActiveSection } from './components/LabContext';
 
 const SECTION_IDS: { id: string; section: ActiveSection }[] = [
@@ -30,7 +31,8 @@ function ActiveSectionTracker() {
           if (match) setActiveSection(match.section);
         });
       },
-      { threshold: 0.4 }
+      // A thin band mid-screen: works for sections much taller than the viewport.
+      { rootMargin: '-45% 0px -50% 0px' }
     );
 
     SECTION_IDS.forEach(({ id }) => {
@@ -45,12 +47,10 @@ function ActiveSectionTracker() {
 }
 
 function HomeContent() {
-  const [, setTypingComplete] = useState<boolean>(false);
-
   // overflowX: 'clip' contains the cards' slide-in transforms (translateX)
   // so they never create page-level horizontal overflow on mobile.
   const sectionStyle: React.CSSProperties = {
-    padding: '64px 0',
+    padding: '16px 0',
     textAlign: 'center',
     overflowX: 'clip',
   };
@@ -58,17 +58,18 @@ function HomeContent() {
   return (
     <div style={{ minHeight: '100vh', width: '100%' }}>
       <ActiveSectionTracker />
+      <SiteNav />
       <div id="hero-section">
-        <HeaderSection setTypingComplete={setTypingComplete} />
-      </div>
-      <div id="introduction-section" style={sectionStyle}>
-        <IntroductionSection />
+        <HeaderSection />
       </div>
       <div id="projects-section" style={sectionStyle}>
         <ProjectSection />
       </div>
       <div id="work-experience-section" style={sectionStyle}>
         <WorkExperienceSection />
+      </div>
+      <div id="introduction-section" style={sectionStyle}>
+        <IntroductionSection />
       </div>
       <div id="contact-section" style={sectionStyle}>
         <ContactSection />

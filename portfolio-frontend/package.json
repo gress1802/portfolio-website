@@ -15,7 +15,6 @@
     "@emotion/styled": "^11.13.0",
     "@fontsource-variable/roboto-slab": "^6.0.1",
     "@mui/icons-material": "^5.18.0",
-    "@mui/lab": "^5.0.0-alpha.177",
     "@mui/material": "^5.18.0",
     "@mui/material-nextjs": "^5.18.0",
     "@react-three/drei": "^9.122.0",

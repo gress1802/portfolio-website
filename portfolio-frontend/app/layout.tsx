@@ -3,6 +3,7 @@ import { AppRouterCacheProvider } from '@mui/material-nextjs/v14-appRouter';
 import '@fontsource-variable/roboto-slab';
 import './globals.css';
 import ClientLayout from './components/ClientLayout';
+import { contact } from './data/portfolioData';
 
 const title = 'Joseph Gress — Senior Forward Deployed AI Engineer';
 const description =
@@ -24,10 +25,24 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title, description, images: ['/og.png'] },
 };
 
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Joseph Gress',
+  url: 'https://josephgress.dev',
+  jobTitle: 'Senior Forward Deployed AI Engineer',
+  worksFor: { '@type': 'Organization', name: 'Lean TECHniques' },
+  sameAs: [contact.github, contact.linkedin],
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
         <AppRouterCacheProvider>
           <ClientLayout>{children}</ClientLayout>
         </AppRouterCacheProvider>

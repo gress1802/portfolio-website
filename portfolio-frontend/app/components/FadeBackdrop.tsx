@@ -16,10 +16,8 @@ export default function FadeBackdrop({ children }: { children: React.ReactNode }
 
     const mountObserver = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setMounted(true);
-          mountObserver.disconnect();
-        }
+        // Unmounts again once far away, so only nearby scenes use the GPU.
+        entries.forEach((entry) => setMounted(entry.isIntersecting));
       },
       { rootMargin: '700px 0px' }
     );
