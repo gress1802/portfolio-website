@@ -60,13 +60,13 @@ const ContactSection = () => {
           Feel free to reach out to me on any of these platforms.
         </Typography>
         <div style={{ marginBottom: 24 }}>
-          <Link href={contact.github} sx={{ mx: 2, color: 'primary.main' }} target="_blank" rel="noopener">
+          <Link href={contact.github} className="contact-link" sx={{ color: 'primary.main' }} target="_blank" rel="noopener">
             GitHub
           </Link>
-          <Link href={contact.linkedin} sx={{ mx: 2, color: 'primary.main' }} target="_blank" rel="noopener">
+          <Link href={contact.linkedin} className="contact-link" sx={{ color: 'primary.main' }} target="_blank" rel="noopener">
             LinkedIn
           </Link>
-          <Link href={`mailto:${contact.email}`} sx={{ mx: 2, color: 'primary.main' }}>
+          <Link href={`mailto:${contact.email}`} className="contact-link" sx={{ color: 'primary.main' }}>
             Email
           </Link>
         </div>

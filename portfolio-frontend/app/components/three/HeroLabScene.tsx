@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Html, Line } from '@react-three/drei';
 import * as THREE from 'three';
 import ProjectArtifact, { CYAN, LIGHT, MUTED } from './ProjectArtifact';
@@ -191,6 +191,9 @@ const HeroLabScene = ({ reducedMotion, mobile }: HeroLabSceneProps) => {
   const speedRef = useRef(0.08);
   const { activeSection, hoveredProjectId, selectedProjectId } = useLab();
   const slots = useMemo(buildSlots, []);
+  // Shrink the scene on narrow canvases so orbiting artifacts aren't cut off.
+  const viewportWidth = useThree((state) => state.viewport.width);
+  const sceneScale = Math.min(1, viewportWidth / 7.4);
 
   useFrame((_, delta) => {
     if (reducedMotion || !orbitRef.current) return;
@@ -208,6 +211,7 @@ const HeroLabScene = ({ reducedMotion, mobile }: HeroLabSceneProps) => {
       <directionalLight position={[4, 6, 4]} intensity={1.2} color="#ffffff" />
       <pointLight position={[0, 0, 0]} color={CYAN} intensity={3} distance={6} decay={2} />
 
+      <group scale={sceneScale}>
       <CentralCube reducedMotion={reducedMotion} />
 
       <group ref={orbitRef}>
@@ -236,6 +240,8 @@ const HeroLabScene = ({ reducedMotion, mobile }: HeroLabSceneProps) => {
             </group>
           );
         })}
+      </group>
+
       </group>
 
       <ParticleField count={mobile ? 60 : 160} reducedMotion={reducedMotion} />

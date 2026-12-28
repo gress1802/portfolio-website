@@ -1,23 +1,12 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import {
-  Typography,
-  useMediaQuery,
-  useTheme,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Divider,
-  Slide,
-} from '@mui/material';
-import { Timeline, TimelineItem, TimelineSeparator, TimelineConnector, TimelineContent, TimelineDot } from '@mui/lab';
+import { useEffect, useRef, useState } from 'react';
+import { Typography } from '@mui/material';
 import CloudIcon from '@mui/icons-material/Cloud';
 import TravelExploreIcon from '@mui/icons-material/TravelExplore';
 import BarChartIcon from '@mui/icons-material/BarChart';
 import PeopleIcon from '@mui/icons-material/People';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import SectionHeading from './SectionHeading';
 import CareerStreamBackdrop from './three/CareerStreamBackdropLazy';
 import FadeBackdrop from './FadeBackdrop';
@@ -30,185 +19,93 @@ const ROLE_ICONS: Record<WorkExperience['icon'], React.ElementType> = {
   people: PeopleIcon,
 };
 
-interface WorkExperienceDialogProps {
-  open: boolean;
-  handleClose: () => void;
-  job: WorkExperience | null;
-}
+// One role. Layout is pure CSS: a single column on phones (details behind a
+// toggle) and an alternating timeline with everything visible on wide screens.
+const RoleCard = ({ job, index }: { job: WorkExperience; index: number }) => {
+  const [open, setOpen] = useState(false);
+  const [inView, setInView] = useState(false);
+  const ref = useRef<HTMLLIElement | null>(null);
+  const Icon = ROLE_ICONS[job.icon];
+  const detailsId = `role-details-${index}`;
 
-function WorkExperienceDialog({ open, handleClose, job }: WorkExperienceDialogProps) {
-  if (!job) return null;
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <Dialog open={open} onClose={handleClose}>
-      <DialogTitle>{job.title}</DialogTitle>
-      <DialogContent>
-        <Typography variant="subtitle1">{job.company}</Typography>
-        <Typography variant="subtitle2">
-          {Array.isArray(job.location) ? job.location.join(' & ') : job.location}
+    <li ref={ref} className={`role${inView ? ' in-view' : ''}`}>
+      <span className="role-dot" aria-hidden>
+        <Icon sx={{ fontSize: 16, color: 'primary.main' }} />
+      </span>
+      <div className="timeline-card">
+        <Typography variant="h6" component="h3" sx={{ fontWeight: 'bold', color: 'text.primary', lineHeight: 1.35 }}>
+          {job.title}
         </Typography>
-        <Typography variant="body2" color="text.secondary" mb={2}>
-          {job.date}
+        <Typography variant="subtitle1" component="p" sx={{ color: 'text.secondary' }}>
+          {job.company}
+        </Typography>
+        <Typography variant="body2" sx={{ color: '#a8b2d1' }}>
+          {job.date} · {Array.isArray(job.location) ? job.location.join(' & ') : job.location}
         </Typography>
         {job.focus && (
-          <Typography variant="body2" sx={{ color: 'primary.main', mb: 1 }}>
+          <Typography variant="body2" sx={{ color: 'primary.main', mt: 1.5 }}>
             {job.focus}
           </Typography>
         )}
-        <ul className="detail-list">
-          {job.responsibilities.map((task, idx) => (
-            <li key={idx}>
-              <Typography variant="body2">{task}</Typography>
-            </li>
-          ))}
-        </ul>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose} color="primary">
-          Close
-        </Button>
-      </DialogActions>
-    </Dialog>
+        <div id={detailsId} className={`role-details${open ? ' open' : ''}`}>
+          <ul className="detail-list">
+            {job.responsibilities.map((task) => (
+              <Typography key={task} component="li" variant="body2">
+                {task}
+              </Typography>
+            ))}
+          </ul>
+        </div>
+        <button
+          type="button"
+          className="project-detail-toggle role-toggle"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-expanded={open}
+          aria-controls={detailsId}
+          aria-label={`${open ? 'Hide' : 'View'} details: ${job.title}`}
+        >
+          {open ? 'Hide details' : 'View details'}
+          <ExpandMoreIcon fontSize="small" sx={{ transform: open ? 'rotate(180deg)' : 'none' }} />
+        </button>
+      </div>
+    </li>
   );
-}
+};
 
 export default function WorkExperienceSection() {
-  const [openDialog, setOpenDialog] = useState<boolean>(false);
-  const [selectedJob, setSelectedJob] = useState<WorkExperience | null>(null);
-  const [visibleItems, setVisibleItems] = useState<boolean[]>(new Array(workExperience.length).fill(false));
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const elements = document.querySelectorAll('.timeline-item');
-      elements.forEach((el, index) => {
-        const rect = el.getBoundingClientRect();
-        const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
-
-        setVisibleItems((prev) => {
-          if (prev[index] === isVisible) return prev;
-          const newState = [...prev];
-          newState[index] = isVisible;
-          return newState;
-        });
-      });
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    handleScroll();
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
-
-  const handleOpenDialog = (job: WorkExperience) => {
-    setSelectedJob(job);
-    setOpenDialog(true);
-  };
-
-  const handleCloseDialog = () => {
-    setOpenDialog(false);
-    setSelectedJob(null);
-  };
-
   return (
-    <div style={{ padding: '64px 0', textAlign: 'center', position: 'relative' }}>
+    <div className="experience-section">
       <FadeBackdrop>
         <CareerStreamBackdrop />
       </FadeBackdrop>
       <div style={{ position: 'relative', zIndex: 1 }}>
-        <SectionHeading index="03" title="Experience" />
-      </div>
-      <div style={{ position: 'relative', zIndex: 1 }}>
-        {/* Signal pulse behind the timeline's central axis */}
+        <SectionHeading index="02" title="Experience" />
+        <div className="role-timeline">
         <div className="signal-line" aria-hidden />
-        <Timeline position="alternate" sx={{ padding: 0 }}>
-          {workExperience.map((job, index) => {
-            const Icon = ROLE_ICONS[job.icon];
-            return (
-              <TimelineItem
-                key={index}
-                position={isMobile ? (index % 2 === 0 ? 'right' : 'left') : (index % 2 === 0 ? 'left' : 'right')}
-                className="timeline-item"
-              >
-                <TimelineSeparator>
-                  <TimelineDot
-                    color="primary"
-                    variant="outlined"
-                    sx={{ borderColor: 'primary.main', p: 0.75, backgroundColor: 'background.paper' }}
-                  >
-                    <Icon sx={{ fontSize: 16, color: 'primary.main' }} />
-                  </TimelineDot>
-                  {index < workExperience.length - 1 && (
-                    <TimelineConnector sx={{ backgroundColor: 'rgba(100, 255, 218, 0.25)' }} />
-                  )}
-                </TimelineSeparator>
-                <TimelineContent>
-                  <Slide
-                    direction={isMobile ? (index % 2 === 0 ? 'left' : 'right') : (index % 2 === 0 ? 'right' : 'left')}
-                    in={visibleItems[index]}
-                    timeout={600}
-                  >
-                    <div
-                      className="timeline-card"
-                      onClick={isMobile ? () => handleOpenDialog(job) : undefined}
-                      onKeyDown={
-                        isMobile
-                          ? (event) => {
-                              if (event.key === 'Enter' || event.key === ' ') {
-                                event.preventDefault();
-                                handleOpenDialog(job);
-                              }
-                            }
-                          : undefined
-                      }
-                      role={isMobile ? 'button' : undefined}
-                      tabIndex={isMobile ? 0 : undefined}
-                      style={{
-                        cursor: isMobile ? 'pointer' : 'default',
-                        fontSize: isMobile ? '0.875rem' : 'inherit',
-                      }}
-                    >
-                      <Typography variant={isMobile ? 'body1' : 'h6'} component="h3" sx={{ fontWeight: 'bold', color: 'text.primary' }}>
-                        {job.title}
-                      </Typography>
-                      <Divider sx={{ my: 1 }} />
-                      <Typography variant={isMobile ? 'body2' : 'subtitle1'}>{job.company}</Typography>
-                      <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
-                        {job.date}
-                      </Typography>
-                      {isMobile && (
-                        <Typography variant="body2" sx={{ color: 'primary.main', mt: 1, fontFamily: 'monospace' }}>
-                          View details
-                        </Typography>
-                      )}
-                      {job.focus && !isMobile && (
-                        <Typography variant="body2" sx={{ color: 'primary.main', mt: 1 }}>
-                          {job.focus}
-                        </Typography>
-                      )}
-                      {!isMobile && (
-                        <ul className="detail-list">
-                          {job.responsibilities.map((task, idx) => (
-                            <li key={idx}>
-                              <Typography variant="body2">{task}</Typography>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </Slide>
-                </TimelineContent>
-              </TimelineItem>
-            );
-          })}
-        </Timeline>
+        <ol className="role-list">
+          {workExperience.map((job, index) => (
+            <RoleCard key={`${job.title}-${job.company}`} job={job} index={index} />
+          ))}
+        </ol>
+        </div>
       </div>
-      {selectedJob && (
-        <WorkExperienceDialog open={openDialog} handleClose={handleCloseDialog} job={selectedJob} />
-      )}
     </div>
   );
 }
